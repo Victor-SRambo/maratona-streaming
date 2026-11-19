@@ -1,0 +1,11 @@
+<h1>Top 10 filmes mais assistidos</h1>
+
+@for (movie of top10Movies(); track movie.id_producao) {
+  <div>
+    <h2>{{ movie.nome_producao }}</h2>
+    <p>Tipo: {{ movie.tipo_producao }}</p>
+    <p>Visualizações: {{ movie.num_visualizacoes }}</p>
+  </div>
+} @empty {
+  <p>Nenhum filme encontrado.</p>
+}

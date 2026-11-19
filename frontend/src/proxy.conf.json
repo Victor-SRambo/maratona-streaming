@@ -1,0 +1,14 @@
+{
+  "/movies/**": {
+    "target": "http://localhost:8000",
+    "secure": false
+  },
+  "/series/**": {
+    "target": "http://localhost:8000",
+    "secure": false
+  },
+  "/productions/**": {
+    "target": "http://localhost:8000",
+    "secure": false
+  }
+}
