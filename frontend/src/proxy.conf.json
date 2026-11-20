@@ -10,5 +10,13 @@
   "/productions/**": {
     "target": "http://localhost:8000",
     "secure": false
+  },
+  "/producers/**": {
+    "target": "http://localhost:8000",
+    "secure": false
+  },
+  "/users/**": {
+    "target": "http://localhost:8000",
+    "secure": false
   }
 }
