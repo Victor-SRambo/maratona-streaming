@@ -27,6 +27,6 @@ describe('App', () => {
     const element = fixture.nativeElement as HTMLElement;
     expect(element.querySelector('.brand')?.textContent).toContain('Maratona');
     expect(element.querySelector('app-home')).not.toBeNull();
-    expect(element.querySelector('h1')?.textContent).toContain('Os 10 filmes mais assistidos');
+    expect(element.querySelector('h1')?.textContent).toContain('Nada assistido ainda');
   });
 });
