@@ -1,11 +1,103 @@
-<h1>Top 10 filmes mais assistidos</h1>
+<app-query-section
+  heading="Os 10 filmes mais assistidos"
+  description="Filmes e especiais com mais visualizações somando todos os perfis."
+  [query]="1"
+  endpoint="/movies/top-10"
+  [status]="statusOf(topMovies)"
+  emptyText="Nenhum filme foi assistido ainda."
+  [large]="true"
+>
+  <ol class="rail rail--ranked">
+    @for (movie of rowsOf(topMovies); track movie.id_producao; let i = $index) {
+      <li>
+        <app-poster
+          [production]="movie"
+          [rank]="i + 1"
+          [caption]="formatCount(movie.num_visualizacoes) + ' visualizações'"
+        />
+      </li>
+    }
+  </ol>
+</app-query-section>
 
-@for (movie of top10Movies(); track movie.id_producao) {
-  <div>
-    <h2>{{ movie.nome_producao }}</h2>
-    <p>Tipo: {{ movie.tipo_producao }}</p>
-    <p>Visualizações: {{ movie.num_visualizacoes }}</p>
-  </div>
-} @empty {
-  <p>Nenhum filme encontrado.</p>
-}
+<app-query-section
+  heading="Séries para maratonar"
+  description="Pelo menos 2 temporadas e 10 episódios. Minisséries ficam de fora."
+  [query]="3"
+  endpoint="/series/binge-worthy"
+  [status]="statusOf(bingeSeries)"
+  emptyText="Nenhuma série tem 2 temporadas e 10 episódios ainda."
+>
+  <ul class="rail">
+    @for (series of rowsOf(bingeSeries); track series.id_producao) {
+      <li>
+        <app-poster
+          [production]="series"
+          [caption]="series.num_temporadas + ' temporadas, ' + series.num_episodios + ' episódios'"
+        />
+      </li>
+    }
+  </ul>
+</app-query-section>
+
+<app-query-section
+  heading="Episódios de menos de 30 minutos"
+  description="Séries em que nenhum episódio passa de meia hora."
+  [query]="9"
+  endpoint="/series/short-episodes"
+  [status]="statusOf(shortSeries)"
+  emptyText="Toda série tem pelo menos um episódio de 30 minutos ou mais."
+>
+  <ul class="rail">
+    @for (series of rowsOf(shortSeries); track series.id_producao) {
+      <li><app-poster [production]="series" /></li>
+    }
+  </ul>
+</app-query-section>
+
+<div class="split">
+  <app-query-section
+    heading="Elenco mais curtido"
+    description="Atores cujas produções têm, em média, mais curtidas que a média do catálogo."
+    [query]="5"
+    endpoint="/productions/actors-above-average-likes"
+    [status]="statusOf(actorCredits)"
+    emptyText="Nenhum ator está acima da média de curtidas."
+  >
+    <ul class="people">
+      @for (actor of actors(); track actor.id) {
+        <li class="people__item">
+          <h3 class="people__name">{{ actor.name }}</h3>
+          <ul class="people__credits">
+            @for (credit of actor.productions; track credit.id_producao) {
+              <li>
+                <a [routerLink]="detailLink(credit)">{{ credit.nome_producao }}</a>
+                <span class="muted"
+                  >{{ releaseYear(credit) }}, {{ formatCount(credit.curtidas) }} curtidas</span
+                >
+              </li>
+            }
+          </ul>
+        </li>
+      }
+    </ul>
+  </app-query-section>
+
+  <app-query-section
+    heading="Produtoras sem nenhum título abaixo da média"
+    description="Toda produção delas tem pelo menos a média de curtidas do catálogo."
+    [query]="6"
+    endpoint="/producers/no-production-below-average-likes"
+    [status]="statusOf(producers)"
+    emptyText="Toda produtora tem pelo menos um título abaixo da média."
+  >
+    <ul class="ledger">
+      @for (producer of rowsOf(producers); track producer.id_produtora) {
+        <li>
+          <span>{{ producer.nome }}</span>
+          <span class="muted">desde {{ producer.ano_criacao }}</span>
+        </li>
+      }
+    </ul>
+  </app-query-section>
+</div>

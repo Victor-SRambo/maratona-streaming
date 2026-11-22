@@ -1,27 +1,46 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
-import { Movie } from '../../models/movie-model';
-import { HttpErrorResponse } from '@angular/common/http';
-import { MovieService } from '../../services/movie-service';
+import { Component, computed, inject } from '@angular/core';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { RouterLink } from '@angular/router';
+import { Poster } from '../../components/poster/poster';
+import { QuerySection } from '../../components/query-section/query-section';
+import { CatalogService } from '../../services/catalog-service';
+import { detailLink, formatCount, groupBy, releaseYear } from '../../shared/format';
+import { rowsOf, statusOf } from '../../shared/status';
 
+/** Página inicial: as cinco consultas sem parâmetro. */
 @Component({
-  imports: [],
   selector: 'app-home',
-  styleUrl: './home.scss',
+  imports: [Poster, QuerySection, RouterLink],
   templateUrl: './home.html',
 })
-export class Home implements OnInit {
-  private movieService = inject(MovieService);
+export class Home {
+  private catalog = inject(CatalogService);
 
-  readonly top10Movies = signal<Movie[]>([]);
+  protected readonly topMovies = rxResource({ stream: () => this.catalog.getTop10Movies() });
+  protected readonly bingeSeries = rxResource({
+    stream: () => this.catalog.getBingeWorthySeries(),
+  });
+  protected readonly shortSeries = rxResource({
+    stream: () => this.catalog.getSeriesWithShortEpisodes(),
+  });
+  protected readonly actorCredits = rxResource({
+    stream: () => this.catalog.getProductionsByActorsAboveAverageLikes(),
+  });
+  protected readonly producers = rxResource({
+    stream: () => this.catalog.getProducersWithoutProductionsBelowAverage(),
+  });
 
-  ngOnInit(): void {
-    this.movieService.getTop10Movies().subscribe({
-      next: (movies: Movie[]) => {
-        this.top10Movies.set(movies);
-      },
-      error: (error: HttpErrorResponse) => {
-        console.error('Erro ao buscar filmes:', error);
-      }
-    });
-  }
+  protected readonly actors = computed(() =>
+    groupBy(rowsOf(this.actorCredits), (row) => row.id_ator).map((group) => ({
+      id: group.key,
+      name: group.rows[0].nome,
+      productions: group.rows,
+    })),
+  );
+
+  protected readonly statusOf = statusOf;
+  protected readonly rowsOf = rowsOf;
+  protected readonly formatCount = formatCount;
+  protected readonly releaseYear = releaseYear;
+  protected readonly detailLink = detailLink;
 }

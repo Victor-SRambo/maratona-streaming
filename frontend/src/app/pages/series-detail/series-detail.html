@@ -1,0 +1,55 @@
+<a class="back" routerLink="/">Voltar ao catálogo</a>
+
+<header class="detail" [style.--hue]="hue()">
+  @if (production(); as p) {
+    <p class="detail__meta">
+      {{ typeLabel[p.tipo_producao] }} de {{ releaseYear(p) }}, {{ p.curtidas }} curtidas
+    </p>
+    <h1 class="detail__title">{{ p.nome_producao }}</h1>
+  } @else {
+    <p class="detail__meta">Série</p>
+    <h1 class="detail__title">Produção {{ id() }}</h1>
+  }
+</header>
+
+<app-query-section
+  heading="Temporadas"
+  [endpoint]="'/series/' + id() + '/seasons'"
+  [status]="statusOf(seasons)"
+  emptyText="Essa série ainda não tem temporadas cadastradas."
+>
+  <div class="tabs" role="tablist" aria-label="Temporadas">
+    @for (s of rowsOf(seasons); track s.id_temporada) {
+      <button
+        class="tab"
+        type="button"
+        role="tab"
+        [attr.aria-selected]="s.numero_temporada === season()"
+        (click)="season.set(s.numero_temporada)"
+      >
+        Temporada {{ s.numero_temporada }}
+        <span class="muted">{{ s.num_eps_temporada }} ep.</span>
+      </button>
+    }
+  </div>
+</app-query-section>
+
+@if (season() !== null) {
+  <app-query-section
+    [heading]="'Episódios da temporada ' + season()"
+    [query]="10"
+    [endpoint]="'/series/' + id() + '/' + season() + '/contents'"
+    [status]="statusOf(episodes)"
+    emptyText="Essa temporada ainda não tem episódios cadastrados."
+  >
+    <ol class="episodes">
+      @for (ep of rowsOf(episodes); track ep.id_conteudo) {
+        <li class="episode">
+          <span class="episode__number">{{ ep.numero_episodio }}</span>
+          <span class="episode__name">{{ ep.nome_conteudo }}</span>
+          <span class="episode__time muted">{{ formatMinutes(ep.duracao_minutos) }}</span>
+        </li>
+      }
+    </ol>
+  </app-query-section>
+}

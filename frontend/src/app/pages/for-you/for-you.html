@@ -1,0 +1,118 @@
+<div class="params">
+  <div>
+    <h1 class="params__title">Para você</h1>
+    <p class="params__desc">
+      Escolha um usuário e um perfil. Os valores vão para a API como parâmetros das consultas.
+    </p>
+  </div>
+  <form class="params__form" (submit)="$event.preventDefault(); apply(user.value, profile.value)">
+    <label class="field">
+      <span>Usuário</span>
+      <input #user type="number" min="1" step="1" required [value]="userId()" />
+    </label>
+    <label class="field">
+      <span>Perfil</span>
+      <input #profile type="number" min="1" step="1" required [value]="profileId()" />
+    </label>
+    <button class="button" type="submit">Consultar</button>
+  </form>
+</div>
+
+<app-query-section
+  [heading]="'Perfis do usuário ' + userId()"
+  description="Quanto cada perfil assistiu. Clique em um perfil para usá-lo nas consultas abaixo."
+  [query]="7"
+  [endpoint]="'/users/' + userId() + '/profile-stats'"
+  [status]="statusOf(profileStats)"
+  emptyText="Esse usuário não existe ou não tem perfis."
+>
+  <ul class="profiles">
+    @for (p of rowsOf(profileStats); track p.id_perfil) {
+      <li>
+        <button
+          class="profile"
+          type="button"
+          [class.profile--active]="p.id_perfil === profileId()"
+          [attr.aria-pressed]="p.id_perfil === profileId()"
+          (click)="profileId.set(p.id_perfil)"
+        >
+          <span class="profile__name">{{ p.nome_perfil }}</span>
+          <span class="profile__time">{{ formatMinutes(p.tempo_total_assistido) }}</span>
+          <span class="profile__bar" aria-hidden="true">
+            <span [style.width.%]="(p.tempo_total_assistido / maxMinutes()) * 100"></span>
+          </span>
+          <span class="profile__stats muted">
+            {{ formatCount(p.num_visualizacoes) }} visualizações de
+            {{ formatCount(p.conteudos_distintos) }} conteúdos diferentes
+          </span>
+        </button>
+      </li>
+    }
+  </ul>
+</app-query-section>
+
+<app-query-section
+  heading="Do gênero que você mais assiste"
+  [description]="
+    'Produções do gênero mais visto pelo perfil ' +
+    profileId() +
+    ', incluindo as que ele ainda não viu.'
+  "
+  [query]="2"
+  [endpoint]="'/productions/favorite-genre/' + profileId()"
+  [status]="statusOf(favoriteGenre)"
+  emptyText="Esse perfil ainda não assistiu nada."
+>
+  <ul class="rail">
+    @for (production of rowsOf(favoriteGenre); track production.id_producao) {
+      <li><app-poster [production]="production" /></li>
+    }
+  </ul>
+</app-query-section>
+
+<app-query-section
+  heading="Em alta e fora do seu radar"
+  [description]="
+    'As mais vistas da plataforma que nenhum perfil do usuário ' + userId() + ' assistiu.'
+  "
+  [query]="4"
+  [endpoint]="'/users/' + userId() + '/most-watched-unseen'"
+  [status]="statusOf(unseen)"
+  emptyText="Esse usuário já viu tudo o que foi assistido na plataforma."
+>
+  <ol class="rail">
+    @for (production of rowsOf(unseen); track production.id_producao) {
+      <li>
+        <app-poster
+          [production]="production"
+          [caption]="formatCount(production.num_visualizacoes) + ' visualizações'"
+        />
+      </li>
+    }
+  </ol>
+</app-query-section>
+
+<app-query-section
+  heading="Mais dos diretores que você viu"
+  [description]="'Tudo de cada diretor de algo que o perfil ' + profileId() + ' assistiu.'"
+  [query]="8"
+  [endpoint]="'/productions/directors-watched-by-profile/' + profileId()"
+  [status]="statusOf(directorCredits)"
+  emptyText="Esse perfil ainda não assistiu nada com diretor cadastrado."
+>
+  <ul class="people people--wide">
+    @for (director of directors(); track director.id) {
+      <li class="people__item">
+        <h3 class="people__name">{{ director.name }}</h3>
+        <ul class="people__credits">
+          @for (credit of director.productions; track credit.id_producao) {
+            <li>
+              <a [routerLink]="detailLink(credit)">{{ credit.nome_producao }}</a>
+              <span class="muted">{{ releaseYear(credit) }}</span>
+            </li>
+          }
+        </ul>
+      </li>
+    }
+  </ul>
+</app-query-section>

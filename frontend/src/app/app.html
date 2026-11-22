@@ -1,1 +1,26 @@
-<router-outlet></router-outlet>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topbar">
+  <a class="brand" routerLink="/">Maratona</a>
+  <nav class="nav" aria-label="Principal">
+    <a
+      routerLink="/"
+      routerLinkActive="is-active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
+      >Catálogo</a
+    >
+    <a routerLink="/para-voce" routerLinkActive="is-active" ariaCurrentWhenActive="page"
+      >Para você</a
+    >
+  </nav>
+</header>
+
+<main id="conteudo" class="page">
+  <router-outlet />
+</main>
+
+<footer class="footer muted">
+  Trabalho de Fundamentos de Banco de Dados. Cada seção mostra a consulta e o endpoint que a
+  alimenta.
+</footer>

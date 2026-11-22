@@ -1,0 +1,33 @@
+<a class="back" routerLink="/">Voltar ao catálogo</a>
+
+<header class="detail" [style.--hue]="hue()">
+  @if (production(); as p) {
+    <p class="detail__meta">
+      {{ typeLabel[p.tipo_producao] }} de {{ releaseYear(p) }}, {{ p.curtidas }} curtidas
+    </p>
+    <h1 class="detail__title">{{ p.nome_producao }}</h1>
+  } @else {
+    <p class="detail__meta">Filme</p>
+    <h1 class="detail__title">Produção {{ id() }}</h1>
+  }
+</header>
+
+<app-query-section
+  heading="Conteúdo"
+  [endpoint]="'/movies/' + id() + '/content'"
+  [status]="statusOf(content)"
+  emptyText="Esse filme ainda não tem vídeo cadastrado."
+>
+  <ul class="episodes">
+    @for (item of rowsOf(content); track item.id_conteudo) {
+      <li class="episode">
+        <span class="episode__number" aria-hidden="true">▶</span>
+        <span class="episode__name">
+          {{ item.nome_conteudo }}
+          <span class="muted episode__path">{{ item.path_video }}</span>
+        </span>
+        <span class="episode__time muted">{{ formatMinutes(item.duracao_minutos) }}</span>
+      </li>
+    }
+  </ul>
+</app-query-section>
