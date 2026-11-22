@@ -1,26 +1,38 @@
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
 
-<header class="topbar">
-  <a class="brand" routerLink="/">Maratona</a>
+<header class="topbar" [class.topbar--solid]="scrolled()">
+  <a class="brand" routerLink="/" aria-label="Maratona, página inicial">
+    <span class="brand__mark" aria-hidden="true"></span>Maratona
+  </a>
   <nav class="nav" aria-label="Principal">
     <a
       routerLink="/"
       routerLinkActive="is-active"
       [routerLinkActiveOptions]="{ exact: true }"
       ariaCurrentWhenActive="page"
-      >Catálogo</a
+      >Início</a
     >
     <a routerLink="/para-voce" routerLinkActive="is-active" ariaCurrentWhenActive="page"
       >Para você</a
     >
   </nav>
+  <button
+    class="mode-toggle"
+    type="button"
+    role="switch"
+    [attr.aria-checked]="presentation.enabled()"
+    (click)="presentation.toggle()"
+  >
+    <span class="mode-toggle__track" aria-hidden="true"><span></span></span>
+    Mostrar consultas
+  </button>
 </header>
 
-<main id="conteudo" class="page">
+<main id="conteudo">
   <router-outlet />
 </main>
 
-<footer class="footer muted">
-  Trabalho de Fundamentos de Banco de Dados. Cada seção mostra a consulta e o endpoint que a
-  alimenta.
+<footer class="footer">
+  Maratona é o trabalho de Fundamentos de Banco de Dados. Ligue "Mostrar consultas" para ver qual
+  consulta SQL gera cada fileira.
 </footer>
