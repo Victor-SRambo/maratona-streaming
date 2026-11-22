@@ -9,7 +9,7 @@ export const routes: Routes = [
     title: 'Para você | Maratona',
   },
   {
-    path: 'series/:id',
+    path: 'serie/:id',
     loadComponent: () => import('./pages/series-detail/series-detail').then((m) => m.SeriesDetail),
     title: 'Série | Maratona',
   },

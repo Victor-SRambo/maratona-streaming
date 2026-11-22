@@ -1,25 +1,29 @@
 import { Component, computed, inject, input, linkedSignal, numberAttribute } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { RouterLink } from '@angular/router';
-import { QuerySection } from '../../components/query-section/query-section';
 import { CatalogService } from '../../services/catalog-service';
-import { formatMinutes, releaseYear, typeLabel } from '../../shared/format';
+import { PresentationMode } from '../../services/presentation-mode';
+import { artHue, formatMinutes, releaseYear, typeLabel } from '../../shared/format';
 import { rowsOf, statusOf } from '../../shared/status';
 import { productionFromState } from '../../shared/title-from-state';
 
 @Component({
   selector: 'app-series-detail',
-  imports: [QuerySection, RouterLink],
+  imports: [RouterLink],
   templateUrl: './series-detail.html',
 })
 export class SeriesDetail {
   private catalog = inject(CatalogService);
+  protected readonly presentation = inject(PresentationMode);
 
-  /** Vem da rota /series/:id. */
+  /** Vem da rota /serie/:id. */
   readonly id = input.required({ transform: numberAttribute });
 
   protected readonly production = computed(() => productionFromState(this.id()));
-  protected readonly hue = computed(() => (this.id() * 67) % 360);
+  protected readonly hue = computed(() => artHue(this.id()));
+  protected readonly title = computed(
+    () => this.production()?.nome_producao ?? `Série ${this.id()}`,
+  );
 
   protected readonly seasons = rxResource({
     params: () => this.id(),

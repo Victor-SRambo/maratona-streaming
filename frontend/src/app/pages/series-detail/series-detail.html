@@ -1,55 +1,105 @@
-<a class="back" routerLink="/">Voltar ao catálogo</a>
-
-<header class="detail" [style.--hue]="hue()">
-  @if (production(); as p) {
-    <p class="detail__meta">
-      {{ typeLabel[p.tipo_producao] }} de {{ releaseYear(p) }}, {{ p.curtidas }} curtidas
+<section class="hero hero--detail art" [style.--hue]="hue()">
+  <span class="art__initial hero__initial" aria-hidden="true">{{ title().charAt(0) }}</span>
+  <div class="hero__body">
+    <a class="back" routerLink="/">‹ Voltar</a>
+    <h1 class="hero__title">{{ title() }}</h1>
+    <p class="hero__meta">
+      @if (production(); as p) {
+        <span>{{ releaseYear(p) }}</span>
+        <span class="hero__tag">{{ typeLabel[p.tipo_producao] }}</span>
+        <span>{{ p.curtidas }} curtidas</span>
+      }
+      @if (rowsOf(seasons).length; as n) {
+        <span>{{ n }} {{ n === 1 ? 'temporada' : 'temporadas' }}</span>
+      }
     </p>
-    <h1 class="detail__title">{{ p.nome_producao }}</h1>
-  } @else {
-    <p class="detail__meta">Série</p>
-    <h1 class="detail__title">Produção {{ id() }}</h1>
-  }
-</header>
-
-<app-query-section
-  heading="Temporadas"
-  [endpoint]="'/series/' + id() + '/seasons'"
-  [status]="statusOf(seasons)"
-  emptyText="Essa série ainda não tem temporadas cadastradas."
->
-  <div class="tabs" role="tablist" aria-label="Temporadas">
-    @for (s of rowsOf(seasons); track s.id_temporada) {
-      <button
-        class="tab"
-        type="button"
-        role="tab"
-        [attr.aria-selected]="s.numero_temporada === season()"
-        (click)="season.set(s.numero_temporada)"
-      >
-        Temporada {{ s.numero_temporada }}
-        <span class="muted">{{ s.num_eps_temporada }} ep.</span>
-      </button>
+    @if (rowsOf(episodes)[0]; as first) {
+      <div class="hero__actions">
+        <button class="btn btn--play" type="button">
+          <span aria-hidden="true">▶</span> Assistir T{{ season() }}:E{{ first.numero_episodio }}
+        </button>
+      </div>
     }
   </div>
-</app-query-section>
+</section>
 
-@if (season() !== null) {
-  <app-query-section
-    [heading]="'Episódios da temporada ' + season()"
-    [query]="10"
-    [endpoint]="'/series/' + id() + '/' + season() + '/contents'"
-    [status]="statusOf(episodes)"
-    emptyText="Essa temporada ainda não tem episódios cadastrados."
-  >
-    <ol class="episodes">
-      @for (ep of rowsOf(episodes); track ep.id_conteudo) {
-        <li class="episode">
-          <span class="episode__number">{{ ep.numero_episodio }}</span>
-          <span class="episode__name">{{ ep.nome_conteudo }}</span>
-          <span class="episode__time muted">{{ formatMinutes(ep.duracao_minutos) }}</span>
-        </li>
+<div class="detail-body">
+  <section class="row">
+    <header class="row__head row__head--episodes">
+      <h2 class="row__title">Episódios</h2>
+      @if (rowsOf(seasons).length) {
+        <label class="season-select">
+          <span class="visually-hidden">Temporada</span>
+          <select [value]="season()" (change)="season.set(+$any($event.target).value)">
+            @for (s of rowsOf(seasons); track s.id_temporada) {
+              <option [value]="s.numero_temporada">
+                Temporada {{ s.numero_temporada }} ({{ s.num_eps_temporada }} episódios)
+              </option>
+            }
+          </select>
+        </label>
       }
-    </ol>
-  </app-query-section>
-}
+    </header>
+    @if (presentation.enabled()) {
+      <p class="row__query">
+        <code>GET /series/{{ id() }}/seasons</code>
+        @if (season() !== null) {
+          <span class="row__badge">Consulta 10</span>
+          <code>GET /series/{{ id() }}/{{ season() }}/contents</code>
+        }
+      </p>
+    }
+
+    @switch (statusOf(seasons)) {
+      @case ('loading') {
+        <p class="row__message" role="status">Carregando temporadas…</p>
+      }
+      @case ('error') {
+        <p class="row__message row__message--error" role="alert">
+          A API não respondeu. Confira se o backend está rodando em localhost:8000.
+        </p>
+      }
+      @case ('empty') {
+        <p class="row__message">Essa série ainda não tem temporadas cadastradas.</p>
+      }
+      @default {
+        @switch (statusOf(episodes)) {
+          @case ('loading') {
+            <p class="row__message" role="status">Carregando episódios…</p>
+          }
+          @case ('error') {
+            <p class="row__message row__message--error" role="alert">
+              A API não respondeu ao buscar os episódios.
+            </p>
+          }
+          @case ('empty') {
+            <p class="row__message">Essa temporada ainda não tem episódios cadastrados.</p>
+          }
+          @default {
+            <ol class="episodes">
+              @for (ep of rowsOf(episodes); track ep.id_conteudo) {
+                <li class="episode">
+                  <span class="episode__index" aria-hidden="true">{{ ep.numero_episodio }}</span>
+                  <span
+                    class="episode__thumb art"
+                    [style.--hue]="hue() + (ep.numero_episodio ?? 0) * 9"
+                  >
+                    <span class="episode__play" aria-hidden="true">▶</span>
+                  </span>
+                  <span class="episode__text">
+                    <span class="episode__name">
+                      <span class="visually-hidden">Episódio {{ ep.numero_episodio }}: </span>
+                      {{ ep.nome_conteudo }}
+                    </span>
+                    <span class="episode__path">{{ ep.path_video }}</span>
+                  </span>
+                  <span class="episode__time">{{ formatMinutes(ep.duracao_minutos) }}</span>
+                </li>
+              }
+            </ol>
+          }
+        }
+      }
+    }
+  </section>
+</div>

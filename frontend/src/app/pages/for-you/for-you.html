@@ -1,118 +1,112 @@
-<div class="params">
-  <div>
-    <h1 class="params__title">Para você</h1>
-    <p class="params__desc">
-      Escolha um usuário e um perfil. Os valores vão para a API como parâmetros das consultas.
-    </p>
-  </div>
-  <form class="params__form" (submit)="$event.preventDefault(); apply(user.value, profile.value)">
-    <label class="field">
-      <span>Usuário</span>
-      <input #user type="number" min="1" step="1" required [value]="userId()" />
-    </label>
-    <label class="field">
-      <span>Perfil</span>
-      <input #profile type="number" min="1" step="1" required [value]="profileId()" />
-    </label>
-    <button class="button" type="submit">Consultar</button>
+<section class="who">
+  <h1 class="who__title">Quem está assistindo?</h1>
+
+  <form class="who__user" (submit)="$event.preventDefault(); apply(user.value)">
+    <label for="user-id">Conta (id do usuário)</label>
+    <input id="user-id" #user type="number" min="1" step="1" required [value]="userId()" />
+    <button class="btn btn--small" type="submit">Trocar conta</button>
   </form>
-</div>
 
-<app-query-section
-  [heading]="'Perfis do usuário ' + userId()"
-  description="Quanto cada perfil assistiu. Clique em um perfil para usá-lo nas consultas abaixo."
-  [query]="7"
-  [endpoint]="'/users/' + userId() + '/profile-stats'"
-  [status]="statusOf(profileStats)"
-  emptyText="Esse usuário não existe ou não tem perfis."
->
-  <ul class="profiles">
-    @for (p of rowsOf(profileStats); track p.id_perfil) {
-      <li>
-        <button
-          class="profile"
-          type="button"
-          [class.profile--active]="p.id_perfil === profileId()"
-          [attr.aria-pressed]="p.id_perfil === profileId()"
-          (click)="profileId.set(p.id_perfil)"
-        >
-          <span class="profile__name">{{ p.nome_perfil }}</span>
-          <span class="profile__time">{{ formatMinutes(p.tempo_total_assistido) }}</span>
-          <span class="profile__bar" aria-hidden="true">
-            <span [style.width.%]="(p.tempo_total_assistido / maxMinutes()) * 100"></span>
-          </span>
-          <span class="profile__stats muted">
-            {{ formatCount(p.num_visualizacoes) }} visualizações de
-            {{ formatCount(p.conteudos_distintos) }} conteúdos diferentes
-          </span>
-        </button>
-      </li>
+  @if (presentation.enabled()) {
+    <p class="row__query who__query">
+      <span class="row__badge">Consulta 7</span>
+      <code>GET /users/{{ userId() }}/profile-stats</code>
+    </p>
+  }
+
+  @switch (statusOf(profileStats)) {
+    @case ('loading') {
+      <p class="who__message" role="status">Carregando perfis…</p>
     }
-  </ul>
-</app-query-section>
+    @case ('error') {
+      <p class="who__message row__message--error" role="alert">
+        A API não respondeu. Confira se o backend está rodando em localhost:8000.
+      </p>
+    }
+    @case ('empty') {
+      <p class="who__message">A conta {{ userId() }} não existe ou não tem perfis.</p>
+    }
+    @default {
+      <ul class="who__profiles">
+        @for (p of rowsOf(profileStats); track p.id_perfil) {
+          <li>
+            <button
+              class="avatar"
+              type="button"
+              [class.avatar--active]="p.id_perfil === profileId()"
+              [attr.aria-pressed]="p.id_perfil === profileId()"
+              (click)="profileId.set(p.id_perfil)"
+            >
+              <span
+                class="avatar__face art"
+                [style.--hue]="artHue(p.id_perfil * 3)"
+                aria-hidden="true"
+              >
+                {{ p.nome_perfil.charAt(0) }}
+              </span>
+              <span class="avatar__name">{{ p.nome_perfil }}</span>
+              <span class="avatar__stats">
+                {{ formatMinutes(p.tempo_total_assistido) }} assistidos<br />
+                {{ formatCount(p.conteudos_distintos) }} títulos,
+                {{ formatCount(p.num_visualizacoes) }}
+                visualizações
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  }
+</section>
 
-<app-query-section
-  heading="Do gênero que você mais assiste"
-  [description]="
-    'Produções do gênero mais visto pelo perfil ' +
-    profileId() +
-    ', incluindo as que ele ainda não viu.'
-  "
-  [query]="2"
-  [endpoint]="'/productions/favorite-genre/' + profileId()"
-  [status]="statusOf(favoriteGenre)"
-  emptyText="Esse perfil ainda não assistiu nada."
->
-  <ul class="rail">
+<div class="rows">
+  <app-query-section
+    [heading]="'Do gênero que ' + activeName() + ' mais assiste'"
+    description="Inclui títulos do gênero que o perfil ainda não viu."
+    [query]="2"
+    [endpoint]="'/productions/favorite-genre/' + profileId()"
+    [status]="statusOf(favoriteGenre)"
+    emptyText="Esse perfil ainda não assistiu nada, então não há gênero favorito."
+  >
     @for (production of rowsOf(favoriteGenre); track production.id_producao) {
-      <li><app-poster [production]="production" /></li>
+      <app-poster [production]="production" />
     }
-  </ul>
-</app-query-section>
+  </app-query-section>
 
-<app-query-section
-  heading="Em alta e fora do seu radar"
-  [description]="
-    'As mais vistas da plataforma que nenhum perfil do usuário ' + userId() + ' assistiu.'
-  "
-  [query]="4"
-  [endpoint]="'/users/' + userId() + '/most-watched-unseen'"
-  [status]="statusOf(unseen)"
-  emptyText="Esse usuário já viu tudo o que foi assistido na plataforma."
->
-  <ol class="rail">
+  <app-query-section
+    heading="Em alta e você ainda não viu"
+    [description]="'As mais vistas que nenhum perfil da conta ' + userId() + ' assistiu.'"
+    [query]="4"
+    [endpoint]="'/users/' + userId() + '/most-watched-unseen'"
+    [status]="statusOf(unseen)"
+    emptyText="Essa conta já viu tudo o que foi assistido na plataforma."
+  >
     @for (production of rowsOf(unseen); track production.id_producao) {
-      <li>
-        <app-poster
-          [production]="production"
-          [caption]="formatCount(production.num_visualizacoes) + ' visualizações'"
-        />
-      </li>
+      <app-poster
+        [production]="production"
+        [caption]="formatCount(production.num_visualizacoes) + ' visualizações'"
+      />
     }
-  </ol>
-</app-query-section>
+  </app-query-section>
 
-<app-query-section
-  heading="Mais dos diretores que você viu"
-  [description]="'Tudo de cada diretor de algo que o perfil ' + profileId() + ' assistiu.'"
-  [query]="8"
-  [endpoint]="'/productions/directors-watched-by-profile/' + profileId()"
-  [status]="statusOf(directorCredits)"
-  emptyText="Esse perfil ainda não assistiu nada com diretor cadastrado."
->
-  <ul class="people people--wide">
+  <app-query-section
+    heading="Dos diretores que você assistiu"
+    description="Tudo de cada diretor de algo que o perfil assistiu."
+    [query]="8"
+    [endpoint]="'/productions/directors-watched-by-profile/' + profileId()"
+    [status]="statusOf(directorCredits)"
+    emptyText="Esse perfil ainda não assistiu nada com diretor cadastrado."
+    [rail]="false"
+  >
     @for (director of directors(); track director.id) {
-      <li class="people__item">
-        <h3 class="people__name">{{ director.name }}</h3>
-        <ul class="people__credits">
+      <div class="subrow">
+        <h3 class="subrow__title">Mais de {{ director.name }}</h3>
+        <div class="rail__track">
           @for (credit of director.productions; track credit.id_producao) {
-            <li>
-              <a [routerLink]="detailLink(credit)">{{ credit.nome_producao }}</a>
-              <span class="muted">{{ releaseYear(credit) }}</span>
-            </li>
+            <app-poster [production]="credit" />
           }
-        </ul>
-      </li>
+        </div>
+      </div>
     }
-  </ul>
-</app-query-section>
+  </app-query-section>
+</div>

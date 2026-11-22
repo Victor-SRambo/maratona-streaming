@@ -15,9 +15,17 @@ export function isSeries(production: Production): boolean {
   return production.tipo_producao === 'Serie' || production.tipo_producao === 'MiniSerie';
 }
 
-/** Link da página de detalhe: séries mostram temporadas, filmes mostram o conteúdo. */
+/**
+ * Link da página de detalhe: séries mostram temporadas, filmes mostram o conteúdo.
+ * A rota é /serie (singular) porque /series/** é encaminhado para a API pelo proxy.
+ */
 export function detailLink(production: Production): (string | number)[] {
-  return [isSeries(production) ? '/series' : '/filmes', production.id_producao];
+  return [isSeries(production) ? '/serie' : '/filmes', production.id_producao];
+}
+
+/** Matiz da arte gerada de uma produção (ou perfil): estável para o mesmo id. */
+export function artHue(id: number): number {
+  return (id * 67) % 360;
 }
 
 export function formatMinutes(total: number): string {

@@ -1,10 +1,10 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { RouterLink } from '@angular/router';
 import { Poster } from '../../components/poster/poster';
 import { QuerySection } from '../../components/query-section/query-section';
 import { CatalogService } from '../../services/catalog-service';
-import { detailLink, formatCount, formatMinutes, groupBy, releaseYear } from '../../shared/format';
+import { PresentationMode } from '../../services/presentation-mode';
+import { artHue, formatCount, formatMinutes, groupBy } from '../../shared/format';
 import { rowsOf, statusOf } from '../../shared/status';
 
 /**
@@ -13,11 +13,12 @@ import { rowsOf, statusOf } from '../../shared/status';
  */
 @Component({
   selector: 'app-for-you',
-  imports: [Poster, QuerySection, RouterLink],
+  imports: [Poster, QuerySection],
   templateUrl: './for-you.html',
 })
 export class ForYou {
   private catalog = inject(CatalogService);
+  protected readonly presentation = inject(PresentationMode);
 
   protected readonly userId = signal(1);
   protected readonly profileId = signal(1);
@@ -47,22 +48,36 @@ export class ForYou {
     })),
   );
 
-  /** Maior tempo assistido entre os perfis, para a barra proporcional. */
-  protected readonly maxMinutes = computed(() =>
-    Math.max(1, ...rowsOf(this.profileStats).map((p) => p.tempo_total_assistido)),
+  /** Nome do perfil ativo, para os títulos das fileiras. */
+  protected readonly activeName = computed(
+    () =>
+      rowsOf(this.profileStats).find((p) => p.id_perfil === this.profileId())?.nome_perfil ??
+      `o perfil ${this.profileId()}`,
   );
 
-  protected apply(userValue: string, profileValue: string): void {
+  /** Ao trocar de conta, o perfil ativo passa a ser o primeiro perfil dela. */
+  protected apply(userValue: string): void {
     const user = Number(userValue);
-    const profile = Number(profileValue);
-    if (Number.isInteger(user) && user > 0) this.userId.set(user);
-    if (Number.isInteger(profile) && profile > 0) this.profileId.set(profile);
+    if (!Number.isInteger(user) || user <= 0 || user === this.userId()) return;
+    this.userId.set(user);
+    this.pickFirstProfile = true;
+  }
+
+  private pickFirstProfile = false;
+
+  constructor() {
+    effect(() => {
+      const first = rowsOf(this.profileStats)[0];
+      if (this.pickFirstProfile && first) {
+        this.pickFirstProfile = false;
+        untracked(() => this.profileId.set(first.id_perfil));
+      }
+    });
   }
 
   protected readonly statusOf = statusOf;
   protected readonly rowsOf = rowsOf;
   protected readonly formatCount = formatCount;
   protected readonly formatMinutes = formatMinutes;
-  protected readonly releaseYear = releaseYear;
-  protected readonly detailLink = detailLink;
+  protected readonly artHue = artHue;
 }

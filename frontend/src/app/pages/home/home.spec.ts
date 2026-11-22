@@ -52,12 +52,13 @@ describe('Home', () => {
     await fixture.whenStable();
 
     const element = fixture.nativeElement as HTMLElement;
-    expect(element.querySelector('.poster__title')?.textContent).toContain('Casa das Sombras');
-    expect(element.querySelector('.poster__rank')?.textContent).toContain('1');
+    // O filme mais assistido vira o destaque do topo e abre o top 10.
+    expect(element.querySelector('.hero__title')?.textContent).toContain('Casa das Sombras');
+    expect(element.querySelector('.card__rank')?.textContent).toContain('1');
     expect(element.textContent).toContain('20 visualizações');
-    // Duas linhas do mesmo ator viram um único grupo.
-    expect(element.querySelectorAll('.people__name').length).toBe(1);
+    // Duas linhas do mesmo ator viram uma única fileira.
+    expect(element.querySelectorAll('.subrow__title').length).toBe(1);
     expect(element.textContent).toContain('Nenhuma série tem 2 temporadas e 10 episódios ainda.');
-    expect(element.textContent).toContain('A API não respondeu.');
+    expect(element.textContent).toContain('Não foi possível carregar esta fileira');
   });
 });

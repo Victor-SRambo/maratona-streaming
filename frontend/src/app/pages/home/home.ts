@@ -4,10 +4,18 @@ import { RouterLink } from '@angular/router';
 import { Poster } from '../../components/poster/poster';
 import { QuerySection } from '../../components/query-section/query-section';
 import { CatalogService } from '../../services/catalog-service';
-import { detailLink, formatCount, groupBy, releaseYear } from '../../shared/format';
+import { PresentationMode } from '../../services/presentation-mode';
+import {
+  artHue,
+  detailLink,
+  formatCount,
+  groupBy,
+  releaseYear,
+  typeLabel,
+} from '../../shared/format';
 import { rowsOf, statusOf } from '../../shared/status';
 
-/** Página inicial: as cinco consultas sem parâmetro. */
+/** Página inicial: destaque no topo e as cinco consultas sem parâmetro em fileiras. */
 @Component({
   selector: 'app-home',
   imports: [Poster, QuerySection, RouterLink],
@@ -15,6 +23,7 @@ import { rowsOf, statusOf } from '../../shared/status';
 })
 export class Home {
   private catalog = inject(CatalogService);
+  protected readonly presentation = inject(PresentationMode);
 
   protected readonly topMovies = rxResource({ stream: () => this.catalog.getTop10Movies() });
   protected readonly bingeSeries = rxResource({
@@ -30,6 +39,9 @@ export class Home {
     stream: () => this.catalog.getProducersWithoutProductionsBelowAverage(),
   });
 
+  /** O filme mais assistido vira o destaque do topo. */
+  protected readonly featured = computed(() => rowsOf(this.topMovies)[0] ?? null);
+
   protected readonly actors = computed(() =>
     groupBy(rowsOf(this.actorCredits), (row) => row.id_ator).map((group) => ({
       id: group.key,
@@ -43,4 +55,6 @@ export class Home {
   protected readonly formatCount = formatCount;
   protected readonly releaseYear = releaseYear;
   protected readonly detailLink = detailLink;
+  protected readonly typeLabel = typeLabel;
+  protected readonly artHue = artHue;
 }

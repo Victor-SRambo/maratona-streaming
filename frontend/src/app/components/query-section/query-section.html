@@ -1,37 +1,63 @@
-<section class="query" [class.query--large]="large()">
-  <header class="query__head">
-    <div>
-      @if (large()) {
-        <h1 class="query__title">{{ heading() }}</h1>
-      } @else {
-        <h2 class="query__title">{{ heading() }}</h2>
-      }
-      @if (description()) {
-        <p class="query__desc">{{ description() }}</p>
-      }
-    </div>
-    <p class="query__source">
-      @if (query()) {
-        <span class="query__number">Consulta {{ query() }}</span>
-      }
-      <code>GET {{ endpoint() }}</code>
-    </p>
+<section class="row">
+  <header class="row__head">
+    <h2 class="row__title">{{ heading() }}</h2>
+    @if (presentation.enabled()) {
+      <p class="row__query">
+        @if (query()) {
+          <span class="row__badge">Consulta {{ query() }}</span>
+        }
+        <code>GET {{ endpoint() }}</code>
+        @if (description()) {
+          <span class="row__desc">{{ description() }}</span>
+        }
+      </p>
+    }
   </header>
 
   @switch (status()) {
     @case ('loading') {
-      <div class="query__state query__state--loading" role="status">Carregando…</div>
-    }
-    @case ('error') {
-      <div class="query__state query__state--error" role="alert">
-        A API não respondeu. Confira se o backend está rodando em localhost:8000.
+      <div class="row__skeleton" [class.row__skeleton--rail]="rail()" role="status">
+        <span class="visually-hidden">Carregando</span>
+        @for (i of [1, 2, 3, 4, 5, 6]; track i) {
+          <span aria-hidden="true"></span>
+        }
       </div>
     }
+    @case ('error') {
+      <p class="row__message row__message--error" role="alert">
+        Não foi possível carregar esta fileira: a API não respondeu. Confira se o backend está
+        rodando em localhost:8000.
+      </p>
+    }
     @case ('empty') {
-      <div class="query__state">{{ emptyText() }}</div>
+      <p class="row__message">{{ emptyText() }}</p>
     }
     @default {
-      <ng-content />
+      <div [class.rail]="rail()">
+        @if (rail()) {
+          <button
+            class="rail__arrow rail__arrow--prev"
+            type="button"
+            aria-label="Voltar fileira"
+            (click)="scroll(-1)"
+          >
+            ‹
+          </button>
+        }
+        <div [class.rail__track]="rail()" #track>
+          <ng-content />
+        </div>
+        @if (rail()) {
+          <button
+            class="rail__arrow rail__arrow--next"
+            type="button"
+            aria-label="Avançar fileira"
+            (click)="scroll(1)"
+          >
+            ›
+          </button>
+        }
+      </div>
     }
   }
 </section>

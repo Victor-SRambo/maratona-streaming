@@ -1,22 +1,21 @@
 <a
-  class="poster"
-  [class.poster--ranked]="rank()"
+  class="card"
+  [class.card--portrait]="variant() === 'portrait'"
+  [class.card--ranked]="rank()"
   [routerLink]="link()"
   [state]="{ production: production() }"
 >
   @if (rank(); as r) {
-    <span class="poster__rank" aria-hidden="true">{{ r }}</span>
+    <span class="card__rank" aria-hidden="true">{{ r }}</span>
   }
-  <span class="poster__art" [style.--hue]="hue()">
-    <span class="poster__meta">{{ type() }}, {{ year() }}</span>
-    <span class="poster__title" [class.poster__title--long]="longTitle()">
-      {{ production().nome_producao }}
-    </span>
+  <span class="card__art art" [style.--hue]="hue()">
+    <span class="art__initial" aria-hidden="true">{{ initial() }}</span>
+    <span class="card__title">{{ production().nome_producao }}</span>
   </span>
-  <span class="poster__caption">
+  <span class="card__caption">
     @if (rank(); as r) {
-      <span class="visually-hidden">{{ r }}º lugar: </span>
+      <span class="visually-hidden">Top {{ r }}: </span>
     }
-    {{ caption() ?? production().curtidas + ' curtidas' }}
+    {{ caption() ?? meta() }}
   </span>
 </a>

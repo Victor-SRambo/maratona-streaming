@@ -1,33 +1,50 @@
-<a class="back" routerLink="/">Voltar ao catálogo</a>
-
-<header class="detail" [style.--hue]="hue()">
-  @if (production(); as p) {
-    <p class="detail__meta">
-      {{ typeLabel[p.tipo_producao] }} de {{ releaseYear(p) }}, {{ p.curtidas }} curtidas
+<section class="hero hero--detail art" [style.--hue]="hue()">
+  <span class="art__initial hero__initial" aria-hidden="true">{{ title().charAt(0) }}</span>
+  <div class="hero__body">
+    <a class="back" routerLink="/">‹ Voltar</a>
+    <h1 class="hero__title">{{ title() }}</h1>
+    <p class="hero__meta">
+      @if (production(); as p) {
+        <span>{{ releaseYear(p) }}</span>
+        <span class="hero__tag">{{ typeLabel[p.tipo_producao] }}</span>
+        <span>{{ p.curtidas }} curtidas</span>
+      }
+      @if (rowsOf(content)[0]; as video) {
+        <span>{{ formatMinutes(video.duracao_minutos) }}</span>
+      }
     </p>
-    <h1 class="detail__title">{{ p.nome_producao }}</h1>
-  } @else {
-    <p class="detail__meta">Filme</p>
-    <h1 class="detail__title">Produção {{ id() }}</h1>
-  }
-</header>
-
-<app-query-section
-  heading="Conteúdo"
-  [endpoint]="'/movies/' + id() + '/content'"
-  [status]="statusOf(content)"
-  emptyText="Esse filme ainda não tem vídeo cadastrado."
->
-  <ul class="episodes">
-    @for (item of rowsOf(content); track item.id_conteudo) {
-      <li class="episode">
-        <span class="episode__number" aria-hidden="true">▶</span>
-        <span class="episode__name">
-          {{ item.nome_conteudo }}
-          <span class="muted episode__path">{{ item.path_video }}</span>
-        </span>
-        <span class="episode__time muted">{{ formatMinutes(item.duracao_minutos) }}</span>
-      </li>
+    @if (rowsOf(content).length) {
+      <div class="hero__actions">
+        <button class="btn btn--play" type="button">
+          <span aria-hidden="true">▶</span> Assistir
+        </button>
+      </div>
     }
-  </ul>
-</app-query-section>
+  </div>
+</section>
+
+<div class="detail-body">
+  <app-query-section
+    heading="Vídeos"
+    [endpoint]="'/movies/' + id() + '/content'"
+    [status]="statusOf(content)"
+    emptyText="Esse filme ainda não tem vídeo cadastrado."
+    [rail]="false"
+  >
+    <ul class="episodes">
+      @for (item of rowsOf(content); track item.id_conteudo) {
+        <li class="episode">
+          <span class="episode__index" aria-hidden="true"></span>
+          <span class="episode__thumb art" [style.--hue]="hue()">
+            <span class="episode__play" aria-hidden="true">▶</span>
+          </span>
+          <span class="episode__text">
+            <span class="episode__name">{{ item.nome_conteudo }}</span>
+            <span class="episode__path">{{ item.path_video }}</span>
+          </span>
+          <span class="episode__time">{{ formatMinutes(item.duracao_minutos) }}</span>
+        </li>
+      }
+    </ul>
+  </app-query-section>
+</div>
