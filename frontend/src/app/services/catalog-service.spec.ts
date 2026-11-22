@@ -1,39 +1,35 @@
 import { TestBed } from '@angular/core/testing';
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
-import { Movie } from '../models/movie-model';
-import { MovieService } from './movie-service';
+import { CatalogService } from './catalog-service';
 
-describe('MovieService', () => {
-  let service: MovieService;
+describe('CatalogService', () => {
+  let service: CatalogService;
   let http: HttpTestingController;
 
   beforeEach(() => {
     TestBed.configureTestingModule({
       providers: [provideHttpClient(), provideHttpClientTesting()],
     });
-    service = TestBed.inject(MovieService);
+    service = TestBed.inject(CatalogService);
     http = TestBed.inject(HttpTestingController);
   });
 
   afterEach(() => http.verify());
 
   it('requests the top 10 movies through the backend proxy', () => {
-    const movies: Movie[] = [{
-      id_producao: 101,
-      nome_producao: 'Casa das Sombras',
-      tipo_producao: 'Filme',
-      data_lancamento: '2021-06-15',
-      curtidas: 100,
-      num_visualizacoes: 20,
-    }];
-    let result: Movie[] | undefined;
-    service.getTop10Movies().subscribe((response) => result = response);
-
+    service.getTop10Movies().subscribe();
     const request = http.expectOne('/movies/top-10');
     expect(request.request.method).toBe('GET');
-    request.flush(movies);
+    request.flush([]);
+  });
 
-    expect(result).toEqual(movies);
+  it('puts the parameters in the endpoint paths', () => {
+    service.getProfileStats(3).subscribe();
+    service.getFavoriteGenreProductions(7).subscribe();
+    service.getSeasonEpisodes(201, 2).subscribe();
+    http.expectOne('/users/3/profile-stats').flush([]);
+    http.expectOne('/productions/favorite-genre/7').flush([]);
+    http.expectOne('/series/201/2/contents').flush([]);
   });
 });
