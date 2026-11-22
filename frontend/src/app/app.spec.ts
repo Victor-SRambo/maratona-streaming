@@ -1,35 +1,32 @@
 import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter, Router } from '@angular/router';
-import { of } from 'rxjs';
 import { App } from './app';
 import { routes } from './app.routes';
-import { MovieService } from './services/movie-service';
 
 describe('App', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [App],
-      providers: [
-        provideRouter(routes),
-        { provide: MovieService, useValue: { getTop10Movies: () => of([]) } },
-      ],
-    })
-      .compileComponents();
+      providers: [provideRouter(routes), provideHttpClient(), provideHttpClientTesting()],
+    }).compileComponents();
   });
 
-  it('should create the app', () => {
-    const fixture = TestBed.createComponent(App);
-    const app = fixture.componentInstance;
-    expect(app).toBeTruthy();
-  });
-
-  it('should render the home page through the router', async () => {
+  it('renders the navigation and the catalog page through the router', async () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     await TestBed.inject(Router).navigateByUrl('/');
+    TestBed.tick();
+    // Responde vazio a todas as consultas da página inicial.
+    TestBed.inject(HttpTestingController)
+      .match(() => true)
+      .forEach((request) => request.flush([]));
     await fixture.whenStable();
-    const compiled = fixture.nativeElement as HTMLElement;
-    expect(compiled.querySelector('app-home')).not.toBeNull();
-    expect(compiled.querySelector('h1')?.textContent).toContain('Top 10 filmes mais assistidos');
+
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.brand')?.textContent).toContain('Maratona');
+    expect(element.querySelector('app-home')).not.toBeNull();
+    expect(element.querySelector('h1')?.textContent).toContain('Os 10 filmes mais assistidos');
   });
 });
