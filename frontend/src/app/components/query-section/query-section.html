@@ -1,0 +1,37 @@
+<section class="query" [class.query--large]="large()">
+  <header class="query__head">
+    <div>
+      @if (large()) {
+        <h1 class="query__title">{{ heading() }}</h1>
+      } @else {
+        <h2 class="query__title">{{ heading() }}</h2>
+      }
+      @if (description()) {
+        <p class="query__desc">{{ description() }}</p>
+      }
+    </div>
+    <p class="query__source">
+      @if (query()) {
+        <span class="query__number">Consulta {{ query() }}</span>
+      }
+      <code>GET {{ endpoint() }}</code>
+    </p>
+  </header>
+
+  @switch (status()) {
+    @case ('loading') {
+      <div class="query__state query__state--loading" role="status">Carregando…</div>
+    }
+    @case ('error') {
+      <div class="query__state query__state--error" role="alert">
+        A API não respondeu. Confira se o backend está rodando em localhost:8000.
+      </div>
+    }
+    @case ('empty') {
+      <div class="query__state">{{ emptyText() }}</div>
+    }
+    @default {
+      <ng-content />
+    }
+  }
+</section>
