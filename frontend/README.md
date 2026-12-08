@@ -1,4 +1,6 @@
-# TrabalhoNetflixWeb
+# Maratona — Frontend
+
+Interface Angular do Maratona, uma simulação de catálogo de streaming para explorar consultas SQL. Consulte o [README principal](../README.md) para configurar o banco de dados e executar a aplicação completa.
 
 This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.2.6.
 

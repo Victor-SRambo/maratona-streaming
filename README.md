@@ -1,17 +1,34 @@
-# Trabalho Netflix
+# Maratona - Trabalho Acadêmico BD
 
-Catálogo de filmes e séries desenvolvido como trabalho acadêmico, usando Angular, FastAPI e PostgreSQL.
+Simulação de uma plataforma de streaming voltada à exploração de consultas SQL em um banco de dados de filmes, séries e usuários. Desenvolvido como trabalho acadêmico com Angular, FastAPI e PostgreSQL, o Maratona apresenta os resultados das consultas em uma interface inspirada em catálogos de streaming, sem reprodução de vídeos.
+
+![Tela inicial do Maratona com o filme em destaque e o ranking dos 10 filmes mais assistidos](docs/images/maratona-inicio.png)
+
+## Objetivo
+
+Demonstrar consultas SQL aplicadas ao contexto de uma plataforma de streaming, usando dados de exemplo para explorar o catálogo e o histórico de visualizações dos usuários.
+
+Entre as consultas disponíveis estão:
+
+- Filmes mais assistidos e sugestões ainda não vistas pelo usuário.
+- Produções do gênero favorito de um perfil.
+- Produções filtradas por atores e diretores.
+- Séries com todos os episódios abaixo de 30 minutos.
+- Estatísticas de visualização por perfil de usuário.
+
+## Modelagem do banco de dados
+
+O banco de dados foi projetado do zero pela equipe, desde a definição das entidades e dos relacionamentos até a implementação das tabelas em PostgreSQL. Na modelagem, utilizamos a Forma Normal de Boyce-Codd (BCNF) para organizar as relações, reduzir redundâncias e evitar anomalias de inserção, atualização e exclusão.
 
 ## Estrutura de pastas
 
 ```text
-trabalho-netflix/
+./
 ├── backend/
 │   ├── core/
 │   │   └── database.py            # Conexão com o PostgreSQL e leitura do .env
 │   ├── repositories/
 │   │   ├── querys/               # Consultas SQL utilizadas pela API
-│   │   ├── querys.sql            # Consultas e exemplos SQL do trabalho
 │   │   ├── tables.sql            # Criação das tabelas
 │   │   └── test_data.sql         # Dados de exemplo e view utilizada nas consultas
 │   ├── routers/                  # Rotas de filmes, séries e produções
@@ -112,7 +129,7 @@ psql -h localhost -p 5432 -U postgres -d trabalho_netflix -v ON_ERROR_STOP=1 -f 
 
 O `psql` poderá solicitar a senha. Caso o banco já exista, pule o comando de criação.
 
-`tables.sql` apaga e recria as tabelas, então use um banco separado para o projeto. Execute `test_data.sql` uma vez, com as tabelas vazias. Esse script também cria a view usada nas consultas da API. O arquivo `querys.sql` não faz parte da inicialização.
+`tables.sql` apaga e recria as tabelas, então use um banco separado para o projeto. Execute `test_data.sql` uma vez, com as tabelas vazias. Esse script também cria a view usada nas consultas da API.
 
 ## 4. Instalar as dependências do frontend
 
